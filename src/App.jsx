@@ -25,7 +25,7 @@ import {
 } from './utils/dates'
 import './App.css'
 
-const STORAGE_KEY = 'taskly-daily-todos-v1'
+const STORAGE_KEY = 'Dayflow-daily-todos-v1'
 
 function applyDailyRollover(tasks, lastActiveDate, todayKey) {
   if (!lastActiveDate || lastActiveDate === todayKey) return tasks

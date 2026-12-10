@@ -137,7 +137,7 @@ export function HelpCenterView() {
   return (
     <ProjectSection
       title="Help Center"
-      subtitle="Quick tips for using Taskly as your daily to-do list."
+      subtitle="Quick tips for using Dayflow as your daily to-do list."
       variant="elevated"
     >
       <div className="help-grid">
@@ -196,7 +196,7 @@ export function SettingsView({
       theme: 'white',
       glassy: false,
       label: 'Solid White',
-      desc: 'Classic crisp light Taskly mode',
+      desc: 'Classic crisp light Dayflow mode',
       Icon: Sun,
       previewClass: 'theme-preview-white',
     },
@@ -214,7 +214,7 @@ export function SettingsView({
   return (
     <ProjectSection
       title="Settings"
-      subtitle="Personalize your daily Taskly workspace."
+      subtitle="Personalize your daily Dayflow workspace."
       variant="elevated"
     >
       <div className="settings-theme-block">

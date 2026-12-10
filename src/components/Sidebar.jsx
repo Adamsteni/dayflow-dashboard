@@ -1,6 +1,6 @@
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import {
-  TasklyBrandLogo,
+  DayflowBrandLogo,
   IconCube3D,
   IconBolt3D,
   IconBriefcase3D,
@@ -50,12 +50,12 @@ function Sidebar({
           type="button"
           className="brand"
           onClick={() => handleNavClick('home')}
-          title="Taskly Home"
+          title="Dayflow Home"
         >
           <span className="brand-logo">
-            <TasklyBrandLogo />
+            <DayflowBrandLogo />
           </span>
-          {!isCollapsed && <span className="brand-name">Taskly</span>}
+          {!isCollapsed && <span className="brand-name">Dayflow</span>}
         </button>
 
         <button

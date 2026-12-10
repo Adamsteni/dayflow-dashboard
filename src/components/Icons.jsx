@@ -9,18 +9,18 @@ import {
   Sparkles,
 } from 'lucide-react'
 
-// Glossy 3D-inspired SVG icons & soft-tinted category icon badges for Taskly.
+// Glossy 3D-inspired SVG icons & soft-tinted category icon badges for Dayflow.
 
-export function TasklyBrandLogo() {
+export function DayflowBrandLogo() {
   return (
     <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="tasklyGold" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+        <linearGradient id="DayflowGold" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFE066" />
           <stop offset="100%" stopColor="#F5B82E" />
         </linearGradient>
       </defs>
-      <circle cx="16" cy="16" r="15" fill="url(#tasklyGold)" />
+      <circle cx="16" cy="16" r="15" fill="url(#DayflowGold)" />
       <path
         d="M10.5 16.5L14.2 20.2L21.8 12"
         stroke="#27272A"
