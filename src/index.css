@@ -1,0 +1,171 @@
+/* Global base styles and layered theme tokens (White / Dark + Glassy) */
+:root,
+[data-theme='white'] {
+  color-scheme: light;
+  --bg-canvas: #f7f7f9;
+  --bg-canvas-image: none;
+  --bg-sidebar: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: rgba(255, 255, 255, 0.72);
+  --bg-surface-subtle: #fcfcfd;
+  --bg-surface-completed: rgba(255, 255, 255, 0.7);
+  --bg-pill: #f2f3f5;
+  --bg-count-pill: #f1f2f5;
+  --bg-checkbox: #ffffff;
+  --border-checkbox: #d1d5db;
+  --border-subtle: #ebebef;
+  --border-card: rgba(17, 24, 39, 0.07);
+  --border-card-hover: rgba(17, 24, 39, 0.14);
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #8b8f99;
+  --text-faint: #a1a1aa;
+  --accent-primary: #4f46e5;
+  --accent-primary-hover: #4338ca;
+  --accent-yellow: #ffd43b;
+  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-card: 0 2px 10px rgba(17, 24, 39, 0.03), 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-row: 0 1px 3px rgba(17, 24, 39, 0.03);
+  --glass-blur: none;
+  --glass-highlight: none;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-canvas: #0d1017;
+  --bg-canvas-image: radial-gradient(circle at 18% 12%, rgba(79, 70, 229, 0.09), transparent 42%),
+    radial-gradient(circle at 85% 82%, rgba(14, 165, 233, 0.07), transparent 45%);
+  --bg-sidebar: #111520;
+  --bg-surface: #171c28;
+  --bg-surface-hover: rgba(255, 255, 255, 0.06);
+  --bg-surface-subtle: #1d2332;
+  --bg-surface-completed: rgba(23, 28, 40, 0.62);
+  --bg-pill: #23293a;
+  --bg-count-pill: #23293a;
+  --bg-checkbox: #1d2332;
+  --border-checkbox: #3f475c;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-card: rgba(255, 255, 255, 0.09);
+  --border-card-hover: rgba(255, 255, 255, 0.18);
+  --text-primary: #f4f4f6;
+  --text-secondary: #c5cad6;
+  --text-muted: #8b93a7;
+  --text-faint: #646c80;
+  --accent-primary: #818cf8;
+  --accent-primary-hover: #6366f1;
+  --accent-yellow: #ffd43b;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-row: 0 2px 6px rgba(0, 0, 0, 0.22);
+  --glass-blur: none;
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* White & Glassy */
+[data-theme='white'][data-glass='true'] {
+  --bg-canvas: #eef2ff;
+  --bg-canvas-image: radial-gradient(at 10% 10%, rgba(125, 211, 252, 0.58) 0px, transparent 50%),
+    radial-gradient(at 88% 12%, rgba(196, 181, 253, 0.55) 0px, transparent 48%),
+    radial-gradient(at 78% 85%, rgba(253, 186, 116, 0.44) 0px, transparent 50%),
+    radial-gradient(at 18% 88%, rgba(167, 243, 208, 0.45) 0px, transparent 50%);
+  --bg-sidebar: rgba(255, 255, 255, 0.52);
+  --bg-surface: rgba(255, 255, 255, 0.58);
+  --bg-surface-hover: rgba(255, 255, 255, 0.65);
+  --bg-surface-subtle: rgba(255, 255, 255, 0.44);
+  --bg-surface-completed: rgba(255, 255, 255, 0.38);
+  --bg-pill: rgba(255, 255, 255, 0.52);
+  --bg-count-pill: rgba(255, 255, 255, 0.72);
+  --bg-checkbox: rgba(255, 255, 255, 0.74);
+  --border-checkbox: rgba(148, 163, 184, 0.68);
+  --border-subtle: rgba(255, 255, 255, 0.62);
+  --border-card: rgba(255, 255, 255, 0.72);
+  --border-card-hover: rgba(255, 255, 255, 0.94);
+  --shadow-xs: 0 2px 8px rgba(31, 41, 55, 0.05);
+  --shadow-card: 0 10px 32px rgba(31, 41, 55, 0.08), 0 2px 6px rgba(31, 41, 55, 0.04);
+  --shadow-row: 0 2px 10px rgba(31, 41, 55, 0.04);
+  --glass-blur: blur(18px) saturate(165%);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Dark & Glassy */
+[data-theme='dark'][data-glass='true'] {
+  --bg-canvas: #090c14;
+  --bg-canvas-image: radial-gradient(at 12% 14%, rgba(99, 102, 241, 0.32) 0px, transparent 48%),
+    radial-gradient(at 86% 14%, rgba(56, 189, 248, 0.24) 0px, transparent 46%),
+    radial-gradient(at 80% 85%, rgba(168, 85, 247, 0.24) 0px, transparent 50%),
+    radial-gradient(at 16% 86%, rgba(20, 184, 166, 0.2) 0px, transparent 48%);
+  --bg-sidebar: rgba(15, 20, 32, 0.54);
+  --bg-surface: rgba(22, 28, 44, 0.56);
+  --bg-surface-hover: rgba(255, 255, 255, 0.08);
+  --bg-surface-subtle: rgba(28, 35, 54, 0.48);
+  --bg-surface-completed: rgba(22, 28, 44, 0.36);
+  --bg-pill: rgba(30, 38, 58, 0.56);
+  --bg-count-pill: rgba(255, 255, 255, 0.1);
+  --bg-checkbox: rgba(30, 38, 58, 0.65);
+  --border-checkbox: rgba(148, 163, 184, 0.42);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-card: rgba(255, 255, 255, 0.12);
+  --border-card-hover: rgba(255, 255, 255, 0.24);
+  --shadow-xs: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-row: 0 4px 14px rgba(0, 0, 0, 0.24);
+  --glass-blur: blur(20px) saturate(165%);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  background-image: var(--bg-canvas-image);
+  background-attachment: fixed;
+  transition: background-color 0.25s ease, color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+}
