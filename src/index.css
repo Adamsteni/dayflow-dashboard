@@ -135,6 +135,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html,
+body,
+#root {
+  touch-action: pan-x pan-y;
+}
+
 body[data-wallpaper='true'] {
   background-image:
     linear-gradient(var(--wallpaper-tint), var(--wallpaper-tint)),
