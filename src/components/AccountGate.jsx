@@ -62,7 +62,7 @@ function measurePasswordStrength(password) {
 function PasswordStrength({ value }) {
   const { checks, score } = measurePasswordStrength(value)
   const level = !value ? 'empty' : score === 4 ? 'strong' : score >= 2 ? 'fair' : 'weak'
-  const label = level === 'empty' ? 'Type a password' : level === 'strong' ? 'Strong' : level === 'fair' ? 'Getting stronger' : 'Weak'
+  const label = level === 'empty' ? 'Type a password' : level === 'strong' ? 'Strong' : level === 'fair' ? 'Not strong enough' : 'Weak password'
 
   return (
     <div className="password-strength" data-strength={level} aria-live="polite">
