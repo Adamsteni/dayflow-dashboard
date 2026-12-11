@@ -5,6 +5,7 @@ import { showAppNotification } from '../utils/notifications'
 
 const SESSION_KEY = 'Dayflow-focus-session-v2'
 const SETTINGS_KEY = 'Dayflow-focus-settings-v1'
+const APP_ICON = `${import.meta.env.BASE_URL}dayflow-icon.svg`
 const DEFAULT_SESSION_MINUTES = 80
 const DEFAULT_BREAK_EVERY = 30
 const DEFAULT_BREAK_MINUTES = 5
@@ -135,7 +136,7 @@ function FocusTimer({ tasks, onSessionComplete }) {
         : status.phase === 'complete'
           ? 'Your focus session is finished.'
           : 'Ready to focus again?'
-      showAppNotification(title, { body, icon: '/dayflow-icon.svg' })
+      showAppNotification(title, { body, icon: APP_ICON })
     }
   }, [status, session])
 

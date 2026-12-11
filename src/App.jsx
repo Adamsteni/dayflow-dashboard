@@ -30,6 +30,7 @@ import './App.css'
 
 const STORAGE_KEY = 'Dayflow-daily-todos-v1'
 const WALLPAPER_KEY = 'Dayflow-custom-wallpaper-v1'
+const APP_ICON = `${import.meta.env.BASE_URL}dayflow-icon.svg`
 
 function loadWallpaper() {
   try {
@@ -174,7 +175,7 @@ function App() {
         }
         const delivered = await showAppNotification(task.title, {
             body: 'This task is scheduled for now.',
-            icon: '/dayflow-icon.svg',
+            icon: APP_ICON,
             tag: `dayflow-reminder-${task.id}-${reminderKey}`,
             silent: sound === 'vibrate' || document.visibilityState === 'visible',
             vibrate: sound === 'vibrate' ? [300, 150, 300] : undefined,

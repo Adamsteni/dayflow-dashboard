@@ -1,13 +1,14 @@
 {
   "name": "Dayflow - Daily Planner",
   "short_name": "Dayflow",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#f5b82e",
   "icons": [
     {
-      "src": "/dayflow-icon.svg",
+      "src": "./dayflow-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
