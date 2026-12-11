@@ -10,9 +10,9 @@ const DEFAULT_SESSION_MINUTES = 80
 const DEFAULT_BREAK_EVERY = 30
 const DEFAULT_BREAK_MINUTES = 5
 
-function loadSavedSession() {
+function loadSavedSession(storageKey = SESSION_KEY) {
   try {
-    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null')
     if (saved && Number.isFinite(saved.startedAt)) return saved
   } catch {
     // Start a fresh session if saved state is unavailable.
@@ -20,9 +20,9 @@ function loadSavedSession() {
   return null
 }
 
-function loadSavedSettings() {
+function loadSavedSettings(storageKey = SETTINGS_KEY) {
   try {
-    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null')
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null')
     if (saved) return saved
   } catch {
     // Use the default focus setup if saved settings are unavailable.
@@ -70,34 +70,36 @@ function getSessionStatus(session, now) {
   return { phase: 'complete', secondsLeft: 0, breaksTaken, breaksTotal: breaksTaken }
 }
 
-function FocusTimer({ tasks, onSessionComplete }) {
-  const [savedSettings] = useState(loadSavedSettings)
+function FocusTimer({ tasks, onSessionComplete, accountId = null }) {
+  const sessionStorageKey = accountId ? `${SESSION_KEY}:${accountId}` : SESSION_KEY
+  const settingsStorageKey = accountId ? `${SETTINGS_KEY}:${accountId}` : SETTINGS_KEY
+  const [savedSettings] = useState(() => loadSavedSettings(settingsStorageKey))
   const [duration, setDuration] = useState(() => String(savedSettings.duration || DEFAULT_SESSION_MINUTES))
   const [breakEvery, setBreakEvery] = useState(() => String(savedSettings.breakEvery || DEFAULT_BREAK_EVERY))
   const [breakDuration, setBreakDuration] = useState(() => String(savedSettings.breakDuration || DEFAULT_BREAK_MINUTES))
   const [skipBreaks, setSkipBreaks] = useState(() => Boolean(savedSettings.skipBreaks))
   const [focusGoal, setFocusGoal] = useState(() => savedSettings.focusGoal || '')
   const [taskId, setTaskId] = useState(() => savedSettings.taskId || '')
-  const [session, setSession] = useState(loadSavedSession)
+  const [session, setSession] = useState(() => loadSavedSession(sessionStorageKey))
   const [now, setNow] = useState(Date.now())
   const lastPhaseRef = useRef(null)
 
   useEffect(() => {
     try {
-      if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session))
-      else localStorage.removeItem(SESSION_KEY)
+      if (session) localStorage.setItem(sessionStorageKey, JSON.stringify(session))
+      else localStorage.removeItem(sessionStorageKey)
     } catch {
       // Keep the timer usable if browser storage is unavailable.
     }
-  }, [session])
+  }, [session, sessionStorageKey])
 
   useEffect(() => {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ duration, breakEvery, breakDuration, skipBreaks, focusGoal, taskId }))
+      localStorage.setItem(settingsStorageKey, JSON.stringify({ duration, breakEvery, breakDuration, skipBreaks, focusGoal, taskId }))
     } catch {
       // The setup controls remain available if browser storage is unavailable.
     }
-  }, [duration, breakEvery, breakDuration, skipBreaks, focusGoal, taskId])
+  }, [duration, breakEvery, breakDuration, skipBreaks, focusGoal, taskId, settingsStorageKey])
 
   useEffect(() => {
     if (!session) return undefined

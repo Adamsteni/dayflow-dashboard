@@ -967,6 +967,17 @@
   margin: 22px 0;
 }
 
+.account-settings-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 16px; border: 1px solid var(--border-card); border-radius: 14px; background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-subtle) 100%); }
+.account-settings-copy { display: grid; min-width: 0; gap: 4px; }
+.account-settings-copy strong { color: var(--text-primary); font-size: 0.82rem; }
+.account-settings-copy > span { overflow: hidden; color: var(--text-secondary); font-size: 0.74rem; text-overflow: ellipsis; }
+.account-sync-status { color: var(--text-muted); font-size: 0.66rem; }
+.account-sync-status.is-error { color: #dc2626; }
+
+@media (max-width: 520px) {
+  .account-settings-card { align-items: flex-start; flex-direction: column; }
+}
+
 .settings-reset-row {
   display: flex;
   align-items: center;

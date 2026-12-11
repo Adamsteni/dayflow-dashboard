@@ -1,13 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
+import AccountGate from './components/AccountGate.jsx'
 
 // This is the entry point of the React app.
 // It finds the <div id="root"> in index.html and renders our App component inside it.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <AccountGate />
   </StrictMode>,
 )
 

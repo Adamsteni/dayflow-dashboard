@@ -32,9 +32,9 @@ const STORAGE_KEY = 'Dayflow-daily-todos-v1'
 const WALLPAPER_KEY = 'Dayflow-custom-wallpaper-v1'
 const APP_ICON = `${import.meta.env.BASE_URL}dayflow-icon.svg`
 
-function loadWallpaper() {
+function loadWallpaper(storageKey = WALLPAPER_KEY) {
   try {
-    return localStorage.getItem(WALLPAPER_KEY) || ''
+    return localStorage.getItem(storageKey) || ''
   } catch {
     return ''
   }
@@ -58,12 +58,12 @@ function applyDailyRollover(tasks, lastActiveDate, todayKey) {
   })
 }
 
-function loadInitialState() {
+function loadInitialState(storageKey = STORAGE_KEY, wallpaperKey = WALLPAPER_KEY, accountData = null, accountUser = null) {
   const todayKey = getLocalDateKey(0)
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
+    const raw = accountData ? null : localStorage.getItem(storageKey)
+    const parsed = accountData || (raw ? JSON.parse(raw) : null)
+    if (parsed) {
       if (Array.isArray(parsed.tasks)) {
         const rolled = applyDailyRollover(parsed.tasks, parsed.lastActiveDate, todayKey)
         const storedTheme = parsed.theme === 'dark' ? 'dark' : 'system'
@@ -73,9 +73,9 @@ function loadInitialState() {
           tasks: rolled,
           completionDays: parsed.completionDays && typeof parsed.completionDays === 'object' ? parsed.completionDays : {},
           focusMinutesByDate: parsed.focusMinutesByDate && typeof parsed.focusMinutesByDate === 'object' ? parsed.focusMinutesByDate : {},
-          wallpaper: loadWallpaper(),
+          wallpaper: typeof parsed.wallpaper === 'string' ? parsed.wallpaper : loadWallpaper(wallpaperKey),
           accentColor: /^#[\da-f]{6}$/i.test(parsed.accentColor || '') ? parsed.accentColor : '#4f46e5',
-          userName: !parsed.userName || parsed.userName === 'Johar' ? 'Teni' : parsed.userName,
+          userName: !parsed.userName || parsed.userName === 'Johar' ? (accountUser?.user_metadata?.display_name || 'Teni') : parsed.userName,
           theme: storedTheme,
           isGlassy: storedGlassy,
           todayKey,
@@ -89,17 +89,22 @@ function loadInitialState() {
     tasks: createInitialTasks(),
     completionDays: {},
     focusMinutesByDate: {},
-    wallpaper: loadWallpaper(),
+    wallpaper: loadWallpaper(wallpaperKey),
     accentColor: '#4f46e5',
-    userName: 'Teni',
+    userName: accountUser?.user_metadata?.display_name || 'Teni',
     theme: 'system',
     isGlassy: true,
     todayKey,
   }
 }
 
-function App() {
-  const initial = useMemo(() => loadInitialState(), [])
+function App({ accountUser = null, accountData = null, supabaseClient = null, onSignOut = null }) {
+  const accountStorageKey = accountUser ? `${STORAGE_KEY}:${accountUser.id}` : STORAGE_KEY
+  const wallpaperStorageKey = accountUser ? `${WALLPAPER_KEY}:${accountUser.id}` : WALLPAPER_KEY
+  const initial = useMemo(
+    () => loadInitialState(accountStorageKey, wallpaperStorageKey, accountData, accountUser),
+    [accountStorageKey, wallpaperStorageKey, accountData, accountUser]
+  )
   const [tasks, setTasks] = useState(initial.tasks)
   const [completionDays, setCompletionDays] = useState(initial.completionDays)
   const [focusMinutesByDate, setFocusMinutesByDate] = useState(initial.focusMinutesByDate)
@@ -118,6 +123,7 @@ function App() {
   const [isNewModalOpen, setIsNewModalOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [statFilter, setStatFilter] = useState(null)
+  const [accountSyncStatus, setAccountSyncStatus] = useState('saved')
   const notifiedReminderKeys = useRef(new Set())
 
   const todayKey = getLocalDateKey(0)
@@ -142,13 +148,27 @@ function App() {
   useEffect(() => {
     try {
       localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ tasks, completionDays, focusMinutesByDate, accentColor, userName, theme, isGlassy, lastActiveDate: todayKey })
+        accountStorageKey,
+        JSON.stringify({ tasks, completionDays, focusMinutesByDate, accentColor, userName, theme, isGlassy, wallpaper, lastActiveDate: todayKey })
       )
+      localStorage.setItem(wallpaperStorageKey, wallpaper)
     } catch {
       // Ignore storage quota issues
     }
-  }, [tasks, completionDays, focusMinutesByDate, accentColor, userName, theme, isGlassy, todayKey])
+  }, [accountStorageKey, wallpaperStorageKey, tasks, completionDays, focusMinutesByDate, accentColor, userName, theme, isGlassy, wallpaper, todayKey])
+
+  useEffect(() => {
+    if (!accountUser || !supabaseClient) return undefined
+    setAccountSyncStatus('saving')
+    const data = { tasks, completionDays, focusMinutesByDate, accentColor, userName, theme, isGlassy, wallpaper, lastActiveDate: todayKey }
+    const timeout = window.setTimeout(async () => {
+      const { error } = await supabaseClient
+        .from('dayflow_user_data')
+        .upsert({ user_id: accountUser.id, data, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+      setAccountSyncStatus(error ? 'error' : 'saved')
+    }, 650)
+    return () => window.clearTimeout(timeout)
+  }, [accountUser, supabaseClient, tasks, completionDays, focusMinutesByDate, accentColor, userName, theme, isGlassy, wallpaper, todayKey])
 
   useEffect(() => {
     if (!('Notification' in window) || Notification.permission !== 'granted') return undefined
@@ -205,8 +225,8 @@ function App() {
 
   function updateWallpaper(nextWallpaper) {
     try {
-      if (nextWallpaper) localStorage.setItem(WALLPAPER_KEY, nextWallpaper)
-      else localStorage.removeItem(WALLPAPER_KEY)
+      if (nextWallpaper) localStorage.setItem(wallpaperStorageKey, nextWallpaper)
+      else localStorage.removeItem(wallpaperStorageKey)
     } catch {
       return false
     }
@@ -483,7 +503,7 @@ function App() {
             onToggleGlassy={() => setIsGlassy((prev) => !prev)}
           />
 
-          <FocusTimer tasks={tasks} onSessionComplete={recordFocusSession} />
+          <FocusTimer tasks={tasks} onSessionComplete={recordFocusSession} accountId={accountUser?.id} />
 
           <section className="stats-grid" aria-label="Daily task summary">
             {stats.map((stat) => (
@@ -641,6 +661,9 @@ function App() {
           {activeNav === 'settings' && (
             <SettingsView
               userName={userName}
+              accountEmail={accountUser?.email}
+              accountSyncStatus={accountSyncStatus}
+              onSignOut={onSignOut}
               onChangeUserName={setUserName}
               onResetData={resetDemoData}
               theme={theme}

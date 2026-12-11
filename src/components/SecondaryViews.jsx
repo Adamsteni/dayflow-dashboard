@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ImagePlus, Moon, RotateCcw, Sparkles, Sun, Smartphone, Trash2 } from 'lucide-react'
+import { ImagePlus, LogOut, Moon, RotateCcw, Sparkles, Sun, Smartphone, Trash2 } from 'lucide-react'
 import ProjectSection from './ProjectSection'
 import ProjectCard from './ProjectCard'
 import TaskItem from './TaskItem'
@@ -201,6 +201,9 @@ export function HelpCenterView() {
 
 export function SettingsView({
   userName,
+  accountEmail,
+  accountSyncStatus,
+  onSignOut,
   onChangeUserName,
   onResetData,
   theme,
@@ -285,6 +288,23 @@ export function SettingsView({
       subtitle="Personalize your daily Dayflow workspace."
       variant="elevated"
     >
+      {accountEmail && (
+        <section className="account-settings-card" aria-label="Dayflow account">
+          <div className="account-settings-copy">
+            <strong>Signed in</strong>
+            <span>{accountEmail}</span>
+            <small className={`account-sync-status is-${accountSyncStatus}`}>
+              {accountSyncStatus === 'saving' ? 'Syncing your changes…' : accountSyncStatus === 'error' ? 'Could not sync. Check your connection.' : 'Your tasks and settings sync to your account.'}
+            </small>
+          </div>
+          <button type="button" className="secondary-btn" onClick={onSignOut}>
+            <LogOut size={15} />
+            <span>Sign out</span>
+          </button>
+        </section>
+      )}
+      {accountEmail && <div className="settings-divider" />}
+
       <div className="settings-theme-block">
         <div className="settings-appearance-head">
           <p className="form-label">Appearance</p>
