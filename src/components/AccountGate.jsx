@@ -7,6 +7,8 @@ import './AccountGate.css'
 const LEGACY_STORAGE_KEY = 'Dayflow-daily-todos-v1'
 const LEGACY_WALLPAPER_KEY = 'Dayflow-custom-wallpaper-v1'
 const MIGRATION_KEY = 'Dayflow-account-local-migration-v1'
+const AUTH_REDIRECT_URL = import.meta.env.VITE_AUTH_REDIRECT_URL
+  || `${window.location.origin}${import.meta.env.BASE_URL}`
 
 function legacyDataForFirstAccount() {
   try {
@@ -78,7 +80,7 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
           password,
           options: {
             data: { display_name: displayName.trim() || 'Teni' },
-            emailRedirectTo: window.location.origin + import.meta.env.BASE_URL,
+            emailRedirectTo: AUTH_REDIRECT_URL,
           },
         })
         if (error) throw error
@@ -109,7 +111,7 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
     setBusy(true)
     setMessage('')
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: window.location.origin + import.meta.env.BASE_URL,
+      redirectTo: AUTH_REDIRECT_URL,
     })
     setBusy(false)
     setMessageType(error ? 'error' : 'success')
