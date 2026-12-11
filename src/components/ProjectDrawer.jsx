@@ -83,8 +83,15 @@ function ProjectDrawer({
         <div className="drawer-header">
           <div className="drawer-title-wrap">
             <ProjectOrb variant={project.orb} size={40} />
-            <div>
-              <h2 className="drawer-title">{project.title}</h2>
+            <div className="drawer-title-block">
+              <input
+                type="text"
+                className="drawer-title-input"
+                value={project.title}
+                onChange={(e) => onUpdateProject(project.id, { title: e.target.value })}
+                placeholder="Task name"
+                aria-label="Task name"
+              />
               <div className="drawer-meta">
                 <span className={overdue ? 'is-overdue-text' : ''}>
                   {formatRelativeDueDate(project.dueDate)} • {formatTimeDisplay(project.dueTime)}

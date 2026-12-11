@@ -20,6 +20,8 @@ function TaskItem({
   onScheduleDrop,
   showCheckbox = true,
   isSelected = false,
+  subtitleOverride,
+  duePrefix = 'Due:',
 }) {
   const subtasks = project.subtasks || []
   const completedCount = subtasks.filter((s) => s.done).length
@@ -111,7 +113,7 @@ function TaskItem({
           <span className={`task-meta-date ${overdue ? 'is-overdue-text' : ''}`}>
             {dateLabel === 'Today' || dateLabel === 'Yesterday' || dateLabel === 'Tomorrow'
               ? dateLabel
-              : `Due: ${dateLabel}`}
+              : `${duePrefix} ${dateLabel}`}
           </span>
           <span className="task-meta-dot" aria-hidden="true">
             •

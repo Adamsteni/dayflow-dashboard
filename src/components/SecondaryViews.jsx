@@ -121,7 +121,7 @@ export function MyTasksView({
   )
 }
 
-export function ProjectsGridView({ projects, onOpenProject }) {
+export function ProjectsGridView({ projects, onOpenProject, onToggleTask }) {
   const [category, setCategory] = useState('All')
   const categories = ['All', 'Personal', 'Work', 'Errands', 'Health', 'Home']
 
@@ -158,7 +158,12 @@ export function ProjectsGridView({ projects, onOpenProject }) {
       ) : (
         <div className="projects-grid">
           {filtered.map((project) => (
-            <ProjectCard key={project.id} project={project} onOpen={onOpenProject} />
+            <ProjectCard
+              key={project.id}
+              project={project}
+              onOpen={onOpenProject}
+              onToggle={onToggleTask}
+            />
           ))}
         </div>
       )}

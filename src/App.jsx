@@ -642,6 +642,7 @@ function App({ accountUser = null, accountData = null, supabaseClient = null, on
             <ProjectsGridView
               projects={visibleTasks}
               onOpenProject={setSelectedTaskId}
+              onToggleTask={toggleTaskComplete}
             />
           )}
 
