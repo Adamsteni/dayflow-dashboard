@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Moon, RotateCcw, Sparkles, Sun } from 'lucide-react'
+import { ImagePlus, Moon, RotateCcw, Sparkles, Sun, Smartphone, Trash2 } from 'lucide-react'
 import ProjectSection from './ProjectSection'
 import ProjectCard from './ProjectCard'
 import TaskItem from './TaskItem'
@@ -9,6 +9,49 @@ import {
   isTodayOrOverdue,
   isUpcomingDate,
 } from '../utils/dates'
+
+const ACCENT_PRESETS = ['#4f46e5', '#0284c7', '#059669', '#e11d48', '#d97706', '#7c3aed']
+
+function compressWallpaper(file) {
+  if (!file?.type?.startsWith('image/')) {
+    return Promise.reject(new Error('Choose an image file to use as your background.'))
+  }
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('This photo could not be opened. Try another image.'))
+    reader.onload = () => {
+      const image = new Image()
+      image.onerror = () => reject(new Error('This photo format could not be read by your browser.'))
+      image.onload = () => {
+        const canvas = document.createElement('canvas')
+        const context = canvas.getContext('2d')
+        if (!context) {
+          reject(new Error('Photo editing is not available in this browser.'))
+          return
+        }
+
+        for (const [maxSize, quality] of [[1440, 0.76], [1080, 0.68], [850, 0.6]]) {
+          const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight))
+          canvas.width = Math.round(image.naturalWidth * scale)
+          canvas.height = Math.round(image.naturalHeight * scale)
+          context.fillStyle = '#f7f7f9'
+          context.fillRect(0, 0, canvas.width, canvas.height)
+          context.drawImage(image, 0, 0, canvas.width, canvas.height)
+          let dataUrl = canvas.toDataURL('image/webp', quality)
+          if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/jpeg', quality)
+          if (dataUrl.length <= 1_500_000) {
+            resolve(dataUrl)
+            return
+          }
+        }
+        reject(new Error('That photo is too large to save. Please choose a smaller image.'))
+      }
+      image.src = reader.result
+    }
+    reader.readAsDataURL(file)
+  })
+}
 
 export function MyTasksView({
   projects,
@@ -33,8 +76,9 @@ export function MyTasksView({
       count={filtered.length}
       subtitle="Manage all your daily to-dos in one place."
       variant="elevated"
+      headerClassName="my-tasks-header"
       action={
-        <div className="filter-pills">
+        <div className="filter-pills my-task-filters">
           {[
             { id: 'all', label: 'All' },
             { id: 'today', label: 'Today' },
@@ -47,6 +91,7 @@ export function MyTasksView({
               type="button"
               className={`filter-pill ${filter === tab.id ? 'is-active' : ''}`}
               onClick={() => setFilter(tab.id)}
+              aria-pressed={filter === tab.id}
             >
               {tab.label}
             </button>
@@ -90,14 +135,16 @@ export function ProjectsGridView({ projects, onOpenProject }) {
       count={filtered.length}
       subtitle="Browse your tasks organized by area of life."
       variant="elevated"
+      headerClassName="projects-categories-header"
       action={
-        <div className="filter-pills">
+        <div className="filter-pills project-category-filters">
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
               className={`filter-pill ${category === cat ? 'is-active' : ''}`}
               onClick={() => setCategory(cat)}
+              aria-pressed={category === cat}
             >
               {cat}
             </button>
@@ -160,9 +207,15 @@ export function SettingsView({
   onChangeTheme,
   isGlassy,
   onToggleGlassy,
+  accentColor,
+  onChangeAccentColor,
+  wallpaper,
+  onChangeWallpaper,
+  onResetPersonalization,
 }) {
   const [draftName, setDraftName] = useState(userName)
   const [saved, setSaved] = useState(false)
+  const [wallpaperMessage, setWallpaperMessage] = useState('')
 
   function handleSave(e) {
     e.preventDefault()
@@ -170,6 +223,21 @@ export function SettingsView({
     onChangeUserName(draftName.trim())
     setSaved(true)
     setTimeout(() => setSaved(false), 1800)
+  }
+
+  async function handleWallpaperUpload(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    setWallpaperMessage('Preparing photo…')
+    try {
+      const optimizedPhoto = await compressWallpaper(file)
+      if (!onChangeWallpaper(optimizedPhoto)) throw new Error('There is not enough browser storage for this photo.')
+      setWallpaperMessage('Photo background saved.')
+    } catch (error) {
+      setWallpaperMessage(error.message || 'Could not save this photo.')
+    } finally {
+      event.target.value = ''
+    }
   }
 
   const presets = [
@@ -231,6 +299,17 @@ export function SettingsView({
           </button>
         </div>
 
+        <button
+          type="button"
+          className={`system-theme-choice ${theme === 'system' ? 'is-active' : ''}`}
+          onClick={() => onChangeTheme('system')}
+          aria-pressed={theme === 'system'}
+        >
+          <Smartphone size={16} aria-hidden="true" />
+          <span><strong>Follow device setting</strong><small>Automatically use your phone or computer’s light or dark mode.</small></span>
+          <span className="system-theme-status">System</span>
+        </button>
+
         <div className="theme-cards-grid theme-cards-grid-4">
           {presets.map((preset) => {
             const Icon = preset.Icon
@@ -259,6 +338,73 @@ export function SettingsView({
           })}
         </div>
       </div>
+
+      <div className="settings-divider" />
+
+      <section className="personalize-settings" aria-labelledby="personalize-title">
+        <div className="personalize-heading">
+          <div>
+            <h3 id="personalize-title">Personalize</h3>
+            <p>Choose an accent color and a background photo from your device.</p>
+          </div>
+        </div>
+
+        <div className="personalize-color-row">
+          <div className="personalize-field-copy">
+            <strong>Accent color</strong>
+            <span>Used for buttons, highlights, and active states.</span>
+          </div>
+          <label className="accent-color-picker" aria-label="Choose a custom accent color">
+            <input type="color" value={accentColor} onChange={(event) => onChangeAccentColor(event.target.value)} />
+            <span>Custom</span>
+          </label>
+        </div>
+        <div className="accent-swatches" aria-label="Accent color presets">
+          {ACCENT_PRESETS.map((color) => (
+            <button
+              key={color}
+              type="button"
+              className={`accent-swatch ${accentColor.toLowerCase() === color ? 'is-selected' : ''}`}
+              style={{ '--swatch-color': color }}
+              onClick={() => onChangeAccentColor(color)}
+              aria-label={`Set accent color to ${color}`}
+              aria-pressed={accentColor.toLowerCase() === color}
+            />
+          ))}
+        </div>
+
+        <div className="personalize-wallpaper-row">
+          <div className="wallpaper-preview" aria-hidden="true">
+            {wallpaper ? <img src={wallpaper} alt="" /> : <span><ImagePlus size={19} /></span>}
+          </div>
+          <div className="personalize-field-copy wallpaper-copy">
+            <strong>Background photo</strong>
+            <span>{wallpaper ? 'Your photo is applied behind the planner.' : 'Use a photo from your phone or computer.'}</span>
+          </div>
+          <label className="wallpaper-upload-button">
+            <ImagePlus size={15} />
+            <span>{wallpaper ? 'Change photo' : 'Choose photo'}</span>
+            <input type="file" accept="image/*" onChange={handleWallpaperUpload} aria-label="Choose a background photo from your device" />
+          </label>
+          {wallpaper && (
+            <button type="button" className="wallpaper-remove-button" onClick={() => { onChangeWallpaper(''); setWallpaperMessage('Photo background removed.') }} aria-label="Remove background photo">
+              <Trash2 size={15} />
+            </button>
+          )}
+        </div>
+        {wallpaperMessage && <p className="wallpaper-status" role="status">{wallpaperMessage}</p>}
+        <button
+          type="button"
+          className="reset-personalization-button"
+          onClick={() => {
+            onResetPersonalization()
+            setWallpaperMessage('Default purple colors and background restored.')
+          }}
+        >
+          <RotateCcw size={14} />
+          <span>Reset colors and background</span>
+        </button>
+      </section>
 
       <div className="settings-divider" />
 

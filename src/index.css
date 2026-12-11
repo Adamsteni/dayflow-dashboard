@@ -20,7 +20,7 @@
   --text-secondary: #52525b;
   --text-muted: #8b8f99;
   --text-faint: #a1a1aa;
-  --accent-primary: #4f46e5;
+  --accent-primary: var(--user-accent, #4f46e5);
   --accent-primary-hover: #4338ca;
   --accent-yellow: #ffd43b;
   --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
@@ -28,6 +28,7 @@
   --shadow-row: 0 1px 3px rgba(17, 24, 39, 0.03);
   --glass-blur: none;
   --glass-highlight: none;
+  --wallpaper-tint: rgba(248, 249, 255, 0.48);
   --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -52,7 +53,7 @@
   --text-secondary: #c5cad6;
   --text-muted: #8b93a7;
   --text-faint: #646c80;
-  --accent-primary: #818cf8;
+  --accent-primary: var(--user-accent, #818cf8);
   --accent-primary-hover: #6366f1;
   --accent-yellow: #ffd43b;
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -60,6 +61,7 @@
   --shadow-row: 0 2px 6px rgba(0, 0, 0, 0.22);
   --glass-blur: none;
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --wallpaper-tint: rgba(5, 8, 18, 0.48);
 }
 
 /* White & Glassy */
@@ -131,6 +133,16 @@ body {
   transition: background-color 0.25s ease, color 0.2s ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body[data-wallpaper='true'] {
+  background-image:
+    linear-gradient(var(--wallpaper-tint), var(--wallpaper-tint)),
+    var(--bg-user-wallpaper),
+    var(--bg-canvas-image);
+  background-position: center, center, center;
+  background-size: cover, cover, auto;
+  background-repeat: no-repeat, no-repeat, repeat;
 }
 
 button {

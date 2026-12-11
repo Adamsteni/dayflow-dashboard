@@ -1,9 +1,9 @@
-function ProjectSection({ title, count, subtitle, variant = 'elevated', action, children }) {
+function ProjectSection({ title, count, subtitle, variant = 'elevated', action, headerClassName = '', children }) {
   const isCustomTitle = typeof title !== 'string'
 
   return (
     <section className={`project-section project-section--${variant}`}>
-      <div className="section-header">
+      <div className={`section-header ${headerClassName}`}>
         <div>
           <div className="section-title-group">
             {isCustomTitle ? (

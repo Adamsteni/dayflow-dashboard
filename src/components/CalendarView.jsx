@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import TimeField from './TimeField'
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import ProjectSection from './ProjectSection'
 import TaskItem from './TaskItem'
@@ -106,6 +107,7 @@ function CalendarView({
   onOpenProject,
   onMoveToToday,
   onAddTask,
+  onUpdateTask,
 }) {
   const todayKey = getLocalDateKey(0)
   const [selectedDate, setSelectedDate] = useState(todayKey)
@@ -116,7 +118,8 @@ function CalendarView({
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerFocus, setPickerFocus] = useState('month')
   const [quickTitle, setQuickTitle] = useState('')
-  const [quickTime, setQuickTime] = useState('')
+  const [quickTime, setQuickTime] = useState('09:00')
+  const [dropDate, setDropDate] = useState(null)
 
   const cells = useMemo(
     () => getMonthGridDays(viewCursor.year, viewCursor.month),
@@ -171,6 +174,15 @@ function CalendarView({
     }
   }
 
+  function handleDropTask(event, dateKey) {
+    event.preventDefault()
+    const taskId = event.dataTransfer.getData('text/plain')
+    if (!taskId) return
+    onUpdateTask(taskId, { dueDate: dateKey })
+    setSelectedDate(dateKey)
+    setDropDate(null)
+  }
+
   function handleJumpToday() {
     const now = new Date()
     setSelectedDate(todayKey)
@@ -198,7 +210,7 @@ function CalendarView({
     })
 
     setQuickTitle('')
-    setQuickTime('')
+    setQuickTime('09:00')
   }
 
   const relativeLabel = formatRelativeDueDate(selectedDate, todayKey)
@@ -340,9 +352,12 @@ function CalendarView({
                       aria-selected={isSelected}
                       aria-label={`${formatSelectedDayHeading(cell.key)}, ${dayTasks.length} tasks`}
                       onClick={() => handleSelectDay(cell)}
+                      onDragOver={(event) => { event.preventDefault(); setDropDate(cell.key) }}
+                      onDragLeave={() => setDropDate(null)}
+                      onDrop={(event) => handleDropTask(event, cell.key)}
                       className={`phone-day-cell ${
                         !cell.inCurrentMonth ? 'is-outside' : ''
-                      } ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}`}
+                      } ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''} ${dropDate === cell.key ? 'is-drop-target' : ''}`}
                     >
                       <span className="phone-day-num">{cell.dayNumber}</span>
                       <span className="phone-day-dots" aria-hidden="true">
@@ -376,6 +391,10 @@ function CalendarView({
         }
         variant="elevated"
       >
+        <p className="schedule-hint">
+          <span className="schedule-hint-desktop">Drag a task onto a date to reschedule it.</span>
+          <span className="schedule-hint-mobile">Tap a task to change its date.</span>
+        </p>
         <form className="calendar-quick-add" onSubmit={handleQuickAddForDay}>
           <div className="quick-add-input-wrap">
             <Plus size={16} className="quick-add-plus" aria-hidden="true" />
@@ -390,13 +409,7 @@ function CalendarView({
           </div>
 
           <div className="quick-add-controls">
-            <input
-              type="time"
-              value={quickTime}
-              onChange={(e) => setQuickTime(e.target.value)}
-              aria-label="Task time"
-              className="calendar-time-input"
-            />
+            <TimeField value={quickTime} onChange={setQuickTime} />
             <button
               type="submit"
               className="quick-add-submit"
@@ -421,6 +434,7 @@ function CalendarView({
                 onToggle={onToggleTask}
                 onOpen={onOpenProject}
                 onMoveToToday={onMoveToToday}
+                onScheduleDrop={onUpdateTask}
               />
             ))}
           </div>

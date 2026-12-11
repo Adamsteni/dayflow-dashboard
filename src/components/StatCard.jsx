@@ -1,9 +1,10 @@
-function StatCard({ icon: Icon, value, label, onClick, isActive }) {
+function StatCard({ id, icon: Icon, value, label, onClick, isActive }) {
   return (
     <button
       type="button"
-      className={`stat-card ${isActive ? 'is-active' : ''}`}
+      className={`stat-card stat-card-${id} ${isActive ? 'is-active' : ''}`}
       onClick={onClick}
+      aria-pressed={isActive}
     >
       <span className="stat-icon-wrap" aria-hidden="true">
         <Icon size={22} />

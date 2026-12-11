@@ -17,6 +17,7 @@ function TaskItem({
   onToggle,
   onOpen,
   onMoveToToday,
+  onScheduleDrop,
   showCheckbox = true,
   isSelected = false,
 }) {
@@ -35,6 +36,11 @@ function TaskItem({
 
   return (
     <div
+      draggable={Boolean(onScheduleDrop)}
+      onDragStart={onScheduleDrop ? (event) => {
+        event.dataTransfer.setData('text/plain', project.id)
+        event.dataTransfer.effectAllowed = 'move'
+      } : undefined}
       className={`task-row ${project.completed ? 'is-completed' : ''} ${
         overdue ? 'is-overdue' : ''
       } ${isSelected ? 'is-selected' : ''}`}

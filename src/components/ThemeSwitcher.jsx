@@ -1,8 +1,9 @@
-import { Moon, Sparkles, Sun } from 'lucide-react'
+import { Moon, Sparkles, Sun, Smartphone } from 'lucide-react'
 
 export const BASE_THEMES = [
-  { id: 'white', label: 'White', Icon: Sun },
+  { id: 'white', label: 'Light', Icon: Sun },
   { id: 'dark', label: 'Dark', Icon: Moon },
+  { id: 'system', label: 'System', Icon: Smartphone },
 ]
 
 function ThemeSwitcher({ theme, onChangeTheme, isGlassy, onToggleGlassy }) {

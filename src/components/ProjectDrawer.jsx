@@ -1,7 +1,9 @@
-import { useState } from 'react'
-import { Calendar, Clock, Plus, Repeat, Star, Tag, Trash2, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Bell, Calendar, Clock, Plus, Repeat, Star, Tag, Trash2, X } from 'lucide-react'
 import { ProjectOrb, TASK_BADGES } from './Icons'
 import { formatRelativeDueDate, formatTimeDisplay, getLocalDateKey, isOverdueDate } from '../utils/dates'
+import { playAlarmSound } from '../utils/notifications'
+import TimeField from './TimeField'
 
 const CATEGORIES = ['Personal', 'Work', 'Errands', 'Health', 'Home']
 const REPEATS = [
@@ -21,8 +23,15 @@ function ProjectDrawer({
   onToggleProjectComplete,
   onToggleStarted,
   onDeleteProject,
+  onToggleReminder,
 }) {
   const [newTaskText, setNewTaskText] = useState('')
+  const [reminderMessage, setReminderMessage] = useState('')
+  const [reminderSaving, setReminderSaving] = useState(false)
+
+  useEffect(() => {
+    setReminderMessage('')
+  }, [project?.id])
 
   if (!project) return null
 
@@ -38,6 +47,28 @@ function ProjectDrawer({
     if (!trimmed) return
     onAddSubtask(project.id, trimmed)
     setNewTaskText('')
+  }
+
+  async function handleReminderChange(event) {
+    setReminderSaving(true)
+    setReminderMessage('')
+    const enabled = event.target.checked
+    const saved = await onToggleReminder(project.id, enabled)
+    setReminderSaving(false)
+    if (!saved) {
+      setReminderMessage('Allow browser notifications to turn on task reminders.')
+    }
+  }
+
+  function testVibration() {
+    if ('vibrate' in navigator) {
+      const accepted = navigator.vibrate([180, 100, 180])
+      setReminderMessage(accepted
+        ? 'The browser accepted the vibration test. If you did not feel it, check your phone’s vibration settings.'
+        : 'This browser could not start vibration.')
+    } else {
+      setReminderMessage('Vibration is not supported by this device or browser.')
+    }
   }
 
   return (
@@ -114,17 +145,50 @@ function ProjectDrawer({
             />
           </label>
 
-          <label className="drawer-field">
+          <div className="drawer-field">
             <span className="drawer-field-label">
               <Clock size={12} /> Time
             </span>
-            <input
-              type="time"
-              value={project.dueTime || ''}
-              onChange={(e) => onUpdateProject(project.id, { dueTime: e.target.value })}
-              className="drawer-field-input"
+            <TimeField
+              value={project.dueTime || '09:00'}
+              onChange={(nextTime) => onUpdateProject(project.id, { dueTime: nextTime })}
             />
-          </label>
+          </div>
+
+          <div className="drawer-field drawer-reminder-field">
+            <span className="drawer-field-label"><Bell size={12} /> Reminder</span>
+            <label className="drawer-reminder-control">
+              <input
+                type="checkbox"
+                checked={Boolean(project.reminderEnabled)}
+                disabled={reminderSaving}
+                onChange={handleReminderChange}
+                aria-label={`Reminder for ${project.title}`}
+              />
+              <span>{project.reminderEnabled ? 'On' : 'Notify at task time'}</span>
+            </label>
+            <span className="drawer-reminder-hint">Uses 9:00 AM if no time is set.</span>
+            {project.reminderEnabled && (
+              <div className="drawer-reminder-options">
+                <select
+                  className="drawer-field-input"
+                  value={project.reminderSound || 'chime'}
+                  onChange={(event) => onUpdateProject(project.id, { reminderSound: event.target.value })}
+                  aria-label="Reminder sound"
+                >
+                  <option value="chime">Classic alarm</option>
+                  <option value="bell">Alternating alarm</option>
+                  <option value="digital">Rapid alarm</option>
+                  <option value="vibrate">Silent + vibrate</option>
+                </select>
+                {project.reminderSound === 'vibrate' ? (
+                  <button type="button" className="reminder-preview-btn" onClick={testVibration}>Test vibration</button>
+                ) : (
+                  <button type="button" className="reminder-preview-btn" onClick={() => playAlarmSound(project.reminderSound || 'chime', { repeats: 2 })}>Preview alarm</button>
+                )}
+              </div>
+            )}
+          </div>
 
           <label className="drawer-field">
             <span className="drawer-field-label">
@@ -160,6 +224,7 @@ function ProjectDrawer({
             </select>
           </label>
         </div>
+        {reminderMessage && <p className="drawer-reminder-message" role="status">{reminderMessage}</p>}
 
         <div className="drawer-icon-picker">
           <span className="drawer-field-label">Task icon</span>

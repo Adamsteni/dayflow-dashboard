@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Sidebar from './components/Sidebar'
 import Header from './components/Header'
 import StatCard from './components/StatCard'
@@ -8,6 +8,9 @@ import QuickAddBar from './components/QuickAddBar'
 import ProjectDrawer from './components/ProjectDrawer'
 import NewProjectModal from './components/NewProjectModal'
 import CalendarView from './components/CalendarView'
+import FocusTimer from './components/FocusTimer'
+import WeeklyInsights from './components/WeeklyInsights'
+import { playAlarmSound, prepareAlarmAudio, showAppNotification } from './utils/notifications'
 import {
   MyTasksView,
   ProjectsGridView,
@@ -26,6 +29,15 @@ import {
 import './App.css'
 
 const STORAGE_KEY = 'Dayflow-daily-todos-v1'
+const WALLPAPER_KEY = 'Dayflow-custom-wallpaper-v1'
+
+function loadWallpaper() {
+  try {
+    return localStorage.getItem(WALLPAPER_KEY) || ''
+  } catch {
+    return ''
+  }
+}
 
 function applyDailyRollover(tasks, lastActiveDate, todayKey) {
   if (!lastActiveDate || lastActiveDate === todayKey) return tasks
@@ -53,11 +65,15 @@ function loadInitialState() {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed.tasks)) {
         const rolled = applyDailyRollover(parsed.tasks, parsed.lastActiveDate, todayKey)
-        const storedTheme = parsed.theme === 'dark' ? 'dark' : 'white'
+        const storedTheme = parsed.theme === 'dark' ? 'dark' : 'system'
         const storedGlassy =
           typeof parsed.isGlassy === 'boolean' ? parsed.isGlassy : true
         return {
           tasks: rolled,
+          completionDays: parsed.completionDays && typeof parsed.completionDays === 'object' ? parsed.completionDays : {},
+          focusMinutesByDate: parsed.focusMinutesByDate && typeof parsed.focusMinutesByDate === 'object' ? parsed.focusMinutesByDate : {},
+          wallpaper: loadWallpaper(),
+          accentColor: /^#[\da-f]{6}$/i.test(parsed.accentColor || '') ? parsed.accentColor : '#4f46e5',
           userName: parsed.userName || 'Johar',
           theme: storedTheme,
           isGlassy: storedGlassy,
@@ -70,8 +86,12 @@ function loadInitialState() {
   }
   return {
     tasks: createInitialTasks(),
+    completionDays: {},
+    focusMinutesByDate: {},
+    wallpaper: loadWallpaper(),
+    accentColor: '#4f46e5',
     userName: 'Johar',
-    theme: 'white',
+    theme: 'system',
     isGlassy: true,
     todayKey,
   }
@@ -80,8 +100,15 @@ function loadInitialState() {
 function App() {
   const initial = useMemo(() => loadInitialState(), [])
   const [tasks, setTasks] = useState(initial.tasks)
+  const [completionDays, setCompletionDays] = useState(initial.completionDays)
+  const [focusMinutesByDate, setFocusMinutesByDate] = useState(initial.focusMinutesByDate)
+  const [wallpaper, setWallpaper] = useState(initial.wallpaper)
+  const [accentColor, setAccentColor] = useState(initial.accentColor)
   const [userName, setUserName] = useState(initial.userName)
   const [theme, setTheme] = useState(initial.theme)
+  const [systemTheme, setSystemTheme] = useState(() =>
+    window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'white'
+  )
   const [isGlassy, setIsGlassy] = useState(initial.isGlassy)
   const [activeNav, setActiveNav] = useState('home')
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
@@ -90,24 +117,106 @@ function App() {
   const [isNewModalOpen, setIsNewModalOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [statFilter, setStatFilter] = useState(null)
+  const notifiedReminderKeys = useRef(new Set())
 
   const todayKey = getLocalDateKey(0)
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
+    const preference = window.matchMedia?.('(prefers-color-scheme: dark)')
+    if (!preference) return undefined
+    const updateSystemTheme = (event) => setSystemTheme(event.matches ? 'dark' : 'white')
+    setSystemTheme(preference.matches ? 'dark' : 'white')
+    preference.addEventListener('change', updateSystemTheme)
+    return () => preference.removeEventListener('change', updateSystemTheme)
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme === 'system' ? systemTheme : theme)
     document.documentElement.setAttribute('data-glass', String(isGlassy))
-  }, [theme, isGlassy])
+    document.documentElement.style.setProperty('--user-accent', accentColor)
+    document.documentElement.style.setProperty('--bg-user-wallpaper', wallpaper ? `url("${wallpaper}")` : 'none')
+    document.body.setAttribute('data-wallpaper', String(Boolean(wallpaper)))
+  }, [theme, systemTheme, isGlassy, accentColor, wallpaper])
 
   useEffect(() => {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ tasks, userName, theme, isGlassy, lastActiveDate: todayKey })
+        JSON.stringify({ tasks, completionDays, focusMinutesByDate, accentColor, userName, theme, isGlassy, lastActiveDate: todayKey })
       )
     } catch {
       // Ignore storage quota issues
     }
-  }, [tasks, userName, theme, isGlassy, todayKey])
+  }, [tasks, completionDays, focusMinutesByDate, accentColor, userName, theme, isGlassy, todayKey])
+
+  useEffect(() => {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return undefined
+
+    function checkReminders() {
+      const now = Date.now()
+      tasks.forEach(async (task) => {
+        if (!task.reminderEnabled || task.completed) return
+        const dateKey = task.dueDate || todayKey
+        const time = task.dueTime || '09:00'
+        const reminderKey = `${dateKey}T${time}`
+        const uniqueKey = `${task.id}:${reminderKey}`
+        if (task.reminderSentFor === reminderKey || notifiedReminderKeys.current.has(uniqueKey)) return
+        const scheduledAt = new Date(`${dateKey}T${time}:00`).getTime()
+        const delay = now - scheduledAt
+        if (delay < 0 || delay > 10 * 60 * 1000) return
+
+        notifiedReminderKeys.current.add(uniqueKey)
+        const sound = task.reminderSound || 'chime'
+        if (sound === 'vibrate') {
+          if (document.visibilityState === 'visible' && 'vibrate' in navigator) navigator.vibrate([300, 150, 300])
+        } else if (document.visibilityState === 'visible') {
+          playAlarmSound(sound, { repeats: 8 })
+        }
+        const delivered = await showAppNotification(task.title, {
+            body: 'This task is scheduled for now.',
+            icon: '/dayflow-icon.svg',
+            tag: `dayflow-reminder-${task.id}-${reminderKey}`,
+            silent: sound === 'vibrate' || document.visibilityState === 'visible',
+            vibrate: sound === 'vibrate' ? [300, 150, 300] : undefined,
+        })
+        if (!delivered) {
+          notifiedReminderKeys.current.delete(uniqueKey)
+          return
+        }
+        setTasks((previous) => previous.map((current) =>
+          current.id === task.id && current.reminderEnabled
+            ? { ...current, reminderSentFor: reminderKey }
+            : current
+        ))
+      })
+    }
+
+    checkReminders()
+    const interval = window.setInterval(checkReminders, 15000)
+    document.addEventListener('visibilitychange', checkReminders)
+    window.addEventListener('focus', checkReminders)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', checkReminders)
+      window.removeEventListener('focus', checkReminders)
+    }
+  }, [tasks, todayKey])
+
+  function updateWallpaper(nextWallpaper) {
+    try {
+      if (nextWallpaper) localStorage.setItem(WALLPAPER_KEY, nextWallpaper)
+      else localStorage.removeItem(WALLPAPER_KEY)
+    } catch {
+      return false
+    }
+    setWallpaper(nextWallpaper)
+    return true
+  }
+
+  function resetPersonalization() {
+    setAccentColor('#4f46e5')
+    updateWallpaper('')
+  }
 
   const formattedToday = useMemo(
     () =>
@@ -170,10 +279,13 @@ function App() {
   ]
 
   function toggleTaskComplete(taskId) {
+    const task = tasks.find((item) => item.id === taskId)
+    if (!task) return
+    const nextCompleted = !task.completed
+    updateCompletionDay(taskId, nextCompleted)
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task
-        const nextCompleted = !task.completed
         return {
           ...task,
           completed: nextCompleted,
@@ -185,10 +297,48 @@ function App() {
     )
   }
 
+  function updateCompletionDay(taskId, completed) {
+    setCompletionDays((previous) => {
+      const ids = new Set(previous[todayKey] || [])
+      if (completed) ids.add(taskId)
+      else ids.delete(taskId)
+      const next = { ...previous }
+      if (ids.size) next[todayKey] = [...ids]
+      else delete next[todayKey]
+      return next
+    })
+  }
+
   function updateTask(taskId, patch) {
     setTasks((prev) =>
       prev.map((task) => (task.id === taskId ? { ...task, ...patch } : task))
     )
+  }
+
+  async function toggleTaskReminder(taskId, enabled) {
+    if (enabled) {
+      if (!('Notification' in window)) return false
+      prepareAlarmAudio()
+      let permission = Notification.permission
+      if (permission === 'default') {
+        try {
+          permission = await Notification.requestPermission()
+        } catch {
+          return false
+        }
+      }
+      if (permission !== 'granted') return false
+      const task = tasks.find((item) => item.id === taskId)
+      updateTask(taskId, {
+        reminderEnabled: true,
+        dueTime: task?.dueTime || '09:00',
+        reminderSound: task?.reminderSound || 'chime',
+        reminderSentFor: null,
+      })
+      return true
+    }
+    updateTask(taskId, { reminderEnabled: false })
+    return true
   }
 
   function moveToToday(taskId) {
@@ -196,12 +346,17 @@ function App() {
   }
 
   function toggleSubtask(taskId, subtaskId) {
+    const currentTask = tasks.find((item) => item.id === taskId)
+    if (!currentTask) return
+    const updated = (currentTask.subtasks || []).map((s) =>
+      s.id === subtaskId ? { ...s, done: !s.done } : s
+    )
+    const nextCompleted = updated.length > 0 && updated.every((s) => s.done)
+    if (nextCompleted !== currentTask.completed) updateCompletionDay(taskId, nextCompleted)
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task
-        const updatedSubtasks = (task.subtasks || []).map((s) =>
-          s.id === subtaskId ? { ...s, done: !s.done } : s
-        )
+        const updatedSubtasks = updated
         const allDone =
           updatedSubtasks.length > 0 && updatedSubtasks.every((s) => s.done)
         return {
@@ -266,9 +421,18 @@ function App() {
 
   function resetDemoData() {
     setTasks(createInitialTasks())
+    setCompletionDays({})
+    setFocusMinutesByDate({})
     setUserName('Johar')
     setStatFilter(null)
     setSearchQuery('')
+  }
+
+  function recordFocusSession({ dateKey, minutes }) {
+    setFocusMinutesByDate((previous) => ({
+      ...previous,
+      [dateKey]: (previous[dateKey] || 0) + minutes,
+    }))
   }
 
   function handleStatClick(id) {
@@ -318,10 +482,13 @@ function App() {
             onToggleGlassy={() => setIsGlassy((prev) => !prev)}
           />
 
+          <FocusTimer tasks={tasks} onSessionComplete={recordFocusSession} />
+
           <section className="stats-grid" aria-label="Daily task summary">
             {stats.map((stat) => (
               <StatCard
                 key={stat.id}
+                id={stat.id}
                 icon={stat.icon}
                 value={stat.value}
                 label={stat.label}
@@ -347,6 +514,11 @@ function App() {
                   </button>
                 </div>
               )}
+
+              <WeeklyInsights
+                completionDays={completionDays}
+                focusMinutesByDate={focusMinutesByDate}
+              />
 
               {(todayTasks.length > 0 ||
                 !statFilter ||
@@ -459,6 +631,7 @@ function App() {
               onOpenProject={setSelectedTaskId}
               onMoveToToday={moveToToday}
               onAddTask={createTask}
+              onUpdateTask={updateTask}
             />
           )}
 
@@ -473,6 +646,11 @@ function App() {
               onChangeTheme={setTheme}
               isGlassy={isGlassy}
               onToggleGlassy={() => setIsGlassy((prev) => !prev)}
+              accentColor={accentColor}
+              onChangeAccentColor={setAccentColor}
+              wallpaper={wallpaper}
+              onChangeWallpaper={updateWallpaper}
+              onResetPersonalization={resetPersonalization}
             />
           )}
         </div>
@@ -488,6 +666,7 @@ function App() {
         onToggleProjectComplete={toggleTaskComplete}
         onToggleStarted={toggleStarted}
         onDeleteProject={deleteTask}
+        onToggleReminder={toggleTaskReminder}
       />
 
       <NewProjectModal
