@@ -120,7 +120,11 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
       }
     } catch (error) {
       setMessageType('error')
-      setMessage(error.message || 'Could not complete that request. Please try again.')
+      const isInvalidSignIn = mode === 'signin' && (
+        error.code === 'invalid_credentials'
+        || error.message?.toLowerCase().includes('invalid login credentials')
+      )
+      setMessage(isInvalidSignIn ? 'Invalid email or password.' : error.message || 'Could not complete that request. Please try again.')
     } finally {
       setBusy(false)
     }
