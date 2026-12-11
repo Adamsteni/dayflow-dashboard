@@ -47,7 +47,10 @@
 .account-message.is-success { border: 1px solid rgba(16, 185, 129, 0.22); background: rgba(16, 185, 129, 0.08); color: #059669; }
 .account-message svg { flex: 0 0 auto; }
 .account-privacy-note { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 22px 0 0; color: var(--text-muted); font-size: 0.67rem; }
-.account-theme-mark { position: absolute; top: 31px; right: 30px; display: flex; gap: 5px; color: var(--text-faint); }
+.account-theme-mark { position: absolute; top: 25px; right: 25px; display: flex; gap: 3px; padding: 3px; border: 1px solid var(--border-card); border-radius: 10px; background: var(--bg-surface-subtle); }
+.account-theme-button { display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text-muted); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+.account-theme-button:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
+.account-theme-button.is-active { border-color: var(--border-card); background: var(--bg-surface); color: var(--accent-primary); box-shadow: var(--shadow-xs); }
 .account-back { display: inline-flex; align-items: center; gap: 6px; margin: 14px 0 0; padding: 0; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
 .account-loading { display: grid; min-height: 100vh; place-items: center; background: var(--bg-canvas-image), var(--bg-canvas); color: var(--text-secondary); font-family: var(--font-sans); font-size: 0.9rem; }
 .account-error-card .account-message { margin: 16px 0; }
@@ -57,5 +60,5 @@
   .account-page { padding: 16px 12px; }
   .account-card { padding: 24px 20px; border-radius: 20px; }
   .account-brand { margin-bottom: 28px; }
-  .account-theme-mark { top: 25px; right: 21px; }
+  .account-theme-mark { top: 18px; right: 17px; }
 }

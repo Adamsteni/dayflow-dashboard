@@ -7,6 +7,7 @@ import './AccountGate.css'
 const LEGACY_STORAGE_KEY = 'Dayflow-daily-todos-v1'
 const LEGACY_WALLPAPER_KEY = 'Dayflow-custom-wallpaper-v1'
 const MIGRATION_KEY = 'Dayflow-account-local-migration-v1'
+const AUTH_THEME_KEY = 'Dayflow-sign-in-theme-v1'
 const AUTH_REDIRECT_URL = import.meta.env.VITE_AUTH_REDIRECT_URL
   || `${window.location.origin}${import.meta.env.BASE_URL}`
 
@@ -48,6 +49,15 @@ async function loadOrCreateAccountData(userId) {
 }
 
 function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryComplete = () => {} }) {
+  const [authTheme, setAuthTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem(AUTH_THEME_KEY)
+      if (saved === 'dark' || saved === 'white') return saved
+    } catch {
+      // Use the device preference if browser storage is unavailable.
+    }
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'white'
+  })
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -58,6 +68,20 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
   const [messageType, setMessageType] = useState('error')
   const [recoveryMode, setRecoveryMode] = useState(initialRecoveryMode)
   const [newPassword, setNewPassword] = useState('')
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', authTheme)
+    document.documentElement.setAttribute('data-glass', 'true')
+  }, [authTheme])
+
+  function chooseAuthTheme(nextTheme) {
+    setAuthTheme(nextTheme)
+    try {
+      localStorage.setItem(AUTH_THEME_KEY, nextTheme)
+    } catch {
+      // The appearance switch still works for this page view.
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -190,7 +214,14 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
         </form>
         {recoveryMode && <button type="button" className="account-back" onClick={() => setRecoveryMode(false)}><ArrowLeft size={15} /> Back to sign in</button>}
         <p className="account-privacy-note"><LockKeyhole size={13} /> Your account data is private to you.</p>
-        <div className="account-theme-mark" aria-hidden="true"><Sun size={13} /><Moon size={13} /></div>
+        <div className="account-theme-mark" role="group" aria-label="Sign-in page appearance">
+          <button type="button" className={`account-theme-button ${authTheme === 'white' ? 'is-active' : ''}`} onClick={() => chooseAuthTheme('white')} aria-label="Use light appearance" title="Light appearance" aria-pressed={authTheme === 'white'}>
+            <Sun size={14} aria-hidden="true" />
+          </button>
+          <button type="button" className={`account-theme-button ${authTheme === 'dark' ? 'is-active' : ''}`} onClick={() => chooseAuthTheme('dark')} aria-label="Use dark appearance" title="Dark appearance" aria-pressed={authTheme === 'dark'}>
+            <Moon size={14} aria-hidden="true" />
+          </button>
+        </div>
       </section>
     </main>
   )
