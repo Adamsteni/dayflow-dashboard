@@ -75,7 +75,7 @@ function loadInitialState() {
           focusMinutesByDate: parsed.focusMinutesByDate && typeof parsed.focusMinutesByDate === 'object' ? parsed.focusMinutesByDate : {},
           wallpaper: loadWallpaper(),
           accentColor: /^#[\da-f]{6}$/i.test(parsed.accentColor || '') ? parsed.accentColor : '#4f46e5',
-          userName: parsed.userName || 'Johar',
+          userName: !parsed.userName || parsed.userName === 'Johar' ? 'Teni' : parsed.userName,
           theme: storedTheme,
           isGlassy: storedGlassy,
           todayKey,
@@ -91,7 +91,7 @@ function loadInitialState() {
     focusMinutesByDate: {},
     wallpaper: loadWallpaper(),
     accentColor: '#4f46e5',
-    userName: 'Johar',
+    userName: 'Teni',
     theme: 'system',
     isGlassy: true,
     todayKey,
@@ -424,7 +424,7 @@ function App() {
     setTasks(createInitialTasks())
     setCompletionDays({})
     setFocusMinutesByDate({})
-    setUserName('Johar')
+    setUserName('Teni')
     setStatFilter(null)
     setSearchQuery('')
   }
