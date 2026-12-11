@@ -1,4 +1,4 @@
-import { Menu, Plus, Search } from 'lucide-react'
+import { Menu, Pin, Plus, Search } from 'lucide-react'
 import ThemeSwitcher from './ThemeSwitcher'
 
 function Header({
@@ -11,6 +11,9 @@ function Header({
   onChangeTheme,
   isGlassy,
   onToggleGlassy,
+  onToggleMiniWindow,
+  isMiniWindowOpen,
+  supportsAlwaysOnTop,
 }) {
   const hour = new Date().getHours()
   let greeting = 'Good evening'
@@ -41,6 +44,16 @@ function Header({
       </div>
 
       <div className="header-actions">
+        <button
+          type="button"
+          className={`mini-window-trigger ${isMiniWindowOpen ? 'is-active' : ''}`}
+          onClick={onToggleMiniWindow}
+          aria-pressed={isMiniWindowOpen}
+          title={supportsAlwaysOnTop ? 'Open My Day in an always-on-top window' : 'Open My Day mini view'}
+        >
+          <Pin size={15} aria-hidden="true" />
+          <span>{supportsAlwaysOnTop ? (isMiniWindowOpen ? 'On top' : 'Keep on top') : 'My Day'}</span>
+        </button>
         <ThemeSwitcher
           theme={theme}
           onChangeTheme={onChangeTheme}

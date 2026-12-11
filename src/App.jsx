@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Sidebar from './components/Sidebar'
 import Header from './components/Header'
 import StatCard from './components/StatCard'
@@ -9,6 +10,7 @@ import ProjectDrawer from './components/ProjectDrawer'
 import NewProjectModal from './components/NewProjectModal'
 import CalendarView from './components/CalendarView'
 import FocusTimer from './components/FocusTimer'
+import MyDayMiniWindow from './components/MyDayMiniWindow'
 import WeeklyInsights from './components/WeeklyInsights'
 import { playAlarmSound, prepareAlarmAudio, showAppNotification } from './utils/notifications'
 import {
@@ -124,7 +126,12 @@ function App({ accountUser = null, accountData = null, supabaseClient = null, on
   const [searchQuery, setSearchQuery] = useState('')
   const [statFilter, setStatFilter] = useState(null)
   const [accountSyncStatus, setAccountSyncStatus] = useState('saved')
+  const [miniWindow, setMiniWindow] = useState(null)
+  const [isMiniFallbackOpen, setIsMiniFallbackOpen] = useState(false)
+  const [focusState, setFocusState] = useState(null)
   const notifiedReminderKeys = useRef(new Set())
+  const supportsAlwaysOnTop = Boolean(window.documentPictureInPicture?.requestWindow)
+  const updateFocusState = useCallback((nextState) => setFocusState(nextState), [])
 
   const todayKey = getLocalDateKey(0)
 
@@ -463,6 +470,54 @@ function App({ accountUser = null, accountData = null, supabaseClient = null, on
     }
   }
 
+  async function handleToggleMiniWindow() {
+    if (miniWindow) {
+      miniWindow.close()
+      setMiniWindow(null)
+      return
+    }
+    if (!supportsAlwaysOnTop) {
+      setIsMiniFallbackOpen(true)
+      return
+    }
+
+    try {
+      const nextWindow = await window.documentPictureInPicture.requestWindow({ width: 370, height: 620 })
+      const stylesheets = document.querySelectorAll('link[rel="stylesheet"], style')
+      stylesheets.forEach((stylesheet) => nextWindow.document.head.append(stylesheet.cloneNode(true)))
+      nextWindow.document.title = 'Dayflow · My Day'
+      nextWindow.document.body.style.margin = '0'
+      nextWindow.document.body.style.minWidth = '0'
+      nextWindow.document.body.style.height = '100vh'
+      nextWindow.document.body.style.overflow = 'hidden'
+      nextWindow.document.body.dataset.wallpaper = document.body.dataset.wallpaper || 'false'
+      nextWindow.addEventListener('pagehide', () => setMiniWindow(null), { once: true })
+      setMiniWindow(nextWindow)
+    } catch {
+      setIsMiniFallbackOpen(true)
+    }
+  }
+
+  useEffect(() => {
+    if (!miniWindow || miniWindow.closed) return undefined
+    const root = miniWindow.document.documentElement
+    root.setAttribute('data-theme', theme === 'system' ? systemTheme : theme)
+    root.setAttribute('data-glass', String(isGlassy))
+    const computed = window.getComputedStyle(document.documentElement)
+    const variables = Array.from(computed)
+      .filter((property) => property.startsWith('--'))
+      .map((property) => `${property}:${computed.getPropertyValue(property)};`)
+      .join('')
+    let variableStyle = miniWindow.document.getElementById('dayflow-pip-theme')
+    if (!variableStyle) {
+      variableStyle = miniWindow.document.createElement('style')
+      variableStyle.id = 'dayflow-pip-theme'
+      miniWindow.document.head.append(variableStyle)
+    }
+    variableStyle.textContent = `:root{${variables}}`
+    return undefined
+  }, [miniWindow, theme, systemTheme, isGlassy, accentColor, wallpaper])
+
   return (
     <div className="app">
       {isSidebarOpen && (
@@ -501,9 +556,12 @@ function App({ accountUser = null, accountData = null, supabaseClient = null, on
             onChangeTheme={setTheme}
             isGlassy={isGlassy}
             onToggleGlassy={() => setIsGlassy((prev) => !prev)}
+            onToggleMiniWindow={handleToggleMiniWindow}
+            isMiniWindowOpen={Boolean(miniWindow || isMiniFallbackOpen)}
+            supportsAlwaysOnTop={supportsAlwaysOnTop}
           />
 
-          <FocusTimer tasks={tasks} onSessionComplete={recordFocusSession} accountId={accountUser?.id} />
+          <FocusTimer tasks={tasks} onSessionComplete={recordFocusSession} onStatusChange={updateFocusState} accountId={accountUser?.id} />
 
           <section className="stats-grid" aria-label="Daily task summary">
             {stats.map((stat) => (
@@ -700,6 +758,35 @@ function App({ accountUser = null, accountData = null, supabaseClient = null, on
         onClose={() => setIsNewModalOpen(false)}
         onCreate={createTask}
       />
+      {miniWindow && !miniWindow.closed && createPortal(
+        <MyDayMiniWindow
+          tasks={tasks}
+          todayKey={todayKey}
+          formattedToday={formattedToday}
+          onToggleTask={toggleTaskComplete}
+          onAddTask={createTask}
+          focusState={focusState}
+          onClose={() => miniWindow.close()}
+          isAlwaysOnTop
+        />,
+        miniWindow.document.body
+      )}
+      {isMiniFallbackOpen && (
+        <div className="mini-window-backdrop" role="presentation" onClick={() => setIsMiniFallbackOpen(false)}>
+          <div onClick={(event) => event.stopPropagation()}>
+            <MyDayMiniWindow
+              tasks={tasks}
+              todayKey={todayKey}
+              formattedToday={formattedToday}
+              onToggleTask={toggleTaskComplete}
+              onAddTask={createTask}
+              focusState={focusState}
+              onClose={() => setIsMiniFallbackOpen(false)}
+              isAlwaysOnTop={false}
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

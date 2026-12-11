@@ -1,0 +1,40 @@
+.dayflow-mini-window { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden; border: 1px solid var(--border-card); border-radius: 18px; background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-card); font-family: var(--font-sans); }
+.dayflow-mini-window.is-inline { max-width: 390px; max-height: min(76dvh, 660px); box-shadow: 0 22px 70px rgba(20, 24, 40, 0.28); }
+.dayflow-mini-header { position: relative; flex: 0 0 auto; padding: 18px 18px 16px; background: linear-gradient(145deg, color-mix(in srgb, var(--accent-primary) 66%, #397f88), color-mix(in srgb, var(--accent-primary) 34%, #ffc9b8)); color: #fff; }
+.dayflow-mini-brand { display: flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.025em; }
+.dayflow-mini-mark { display: grid; width: 23px; height: 23px; place-items: center; border: 1px solid rgba(255,255,255,.62); border-radius: 8px; background: rgba(255,255,255,.2); font-size: 0.76rem; }
+.dayflow-mini-close { position: absolute; top: 15px; right: 15px; display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(255,255,255,.32); border-radius: 9px; background: rgba(255,255,255,.14); color: white; cursor: pointer; }
+.dayflow-mini-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 23px; }
+.dayflow-mini-title-row h2 { font-size: 1.55rem; line-height: 1.1; letter-spacing: -.035em; }
+.dayflow-mini-title-row p { margin-top: 5px; color: rgba(255,255,255,.86); font-size: .76rem; }
+.dayflow-mini-pin-label { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: rgba(255,255,255,.16); color: #fff; font-size: .62rem; font-weight: 700; white-space: nowrap; }
+.dayflow-mini-focus { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; margin: 11px 12px 0; padding: 10px 11px; border: 1px solid color-mix(in srgb, var(--accent-primary) 23%, var(--border-card)); border-radius: 12px; background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-surface)); }
+.dayflow-mini-focus.is-break { border-color: rgba(16,185,129,.32); background: rgba(16,185,129,.09); }
+.dayflow-mini-focus-icon { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 9px; background: color-mix(in srgb, var(--accent-primary) 14%, transparent); color: var(--accent-primary); }
+.dayflow-mini-focus.is-break .dayflow-mini-focus-icon { background: rgba(16,185,129,.15); color: #059669; }
+.dayflow-mini-focus-copy { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.dayflow-mini-focus-copy strong { color: var(--text-primary); font-size: .7rem; }
+.dayflow-mini-focus-copy small { overflow: hidden; color: var(--text-muted); font-size: .62rem; text-overflow: ellipsis; white-space: nowrap; }
+.dayflow-mini-countdown { color: var(--text-primary); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.dayflow-mini-list-heading { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; padding: 14px 16px 8px; color: var(--text-primary); font-size: .74rem; font-weight: 800; }
+.dayflow-mini-list-heading span:last-child { color: var(--text-muted); font-size: .64rem; font-weight: 700; }
+.dayflow-mini-task-list { display: flex; flex: 1 1 auto; flex-direction: column; gap: 4px; min-height: 0; overflow: auto; padding: 0 10px 8px; }
+.dayflow-mini-task { position: relative; display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 7px 8px; border: 1px solid transparent; border-radius: 10px; background: var(--bg-surface-subtle); cursor: pointer; }
+.dayflow-mini-task input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.dayflow-mini-check { display: grid; width: 19px; height: 19px; flex: 0 0 19px; place-items: center; border: 1.5px solid var(--border-card); border-radius: 50%; color: transparent; }
+.dayflow-mini-task input:checked + .dayflow-mini-check { border-color: var(--accent-primary); background: var(--accent-primary); color: #fff; }
+.dayflow-mini-task input:focus-visible + .dayflow-mini-check { outline: 3px solid color-mix(in srgb, var(--accent-primary) 28%, transparent); }
+.dayflow-mini-task-title { overflow: hidden; flex: 1; color: var(--text-primary); font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+.dayflow-mini-task.is-complete .dayflow-mini-task-title { color: var(--text-muted); text-decoration: line-through; }
+.dayflow-mini-task time { color: var(--text-muted); font-size: .62rem; font-variant-numeric: tabular-nums; }
+.dayflow-mini-empty { padding: 18px 9px; color: var(--text-muted); font-size: .7rem; line-height: 1.5; text-align: center; }
+.dayflow-mini-add { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; margin: 4px 11px 11px; padding: 7px 8px 7px 11px; border: 1px solid var(--border-card); border-radius: 11px; background: var(--bg-surface-subtle); color: var(--accent-primary); }
+.dayflow-mini-add input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: .73rem; }
+.dayflow-mini-add input::placeholder { color: var(--text-muted); }
+.dayflow-mini-add button { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border: 0; border-radius: 8px; background: var(--accent-primary); color: #fff; cursor: pointer; }
+.dayflow-mini-add button:disabled { opacity: .45; cursor: default; }
+.dayflow-mini-support-note { flex: 0 0 auto; padding: 0 12px 10px; color: var(--text-muted); font-size: .56rem; line-height: 1.4; text-align: center; }
+.mini-window-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--border-card); border-radius: 999px; background: var(--bg-surface); color: var(--text-secondary); font: inherit; font-size: .76rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.mini-window-trigger:hover, .mini-window-trigger.is-active { border-color: color-mix(in srgb, var(--accent-primary) 42%, var(--border-card)); background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-surface)); color: var(--accent-primary); }
+.mini-window-backdrop { position: fixed; z-index: 200; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(16, 20, 32, .42); backdrop-filter: blur(5px); }
+@media (max-width: 480px) { .mini-window-trigger { padding: 0 10px; font-size: .7rem; } .mini-window-trigger span { max-width: 72px; overflow: hidden; text-overflow: ellipsis; } .dayflow-mini-title-row h2 { font-size: 1.35rem; } }

@@ -70,7 +70,7 @@ function getSessionStatus(session, now) {
   return { phase: 'complete', secondsLeft: 0, breaksTaken, breaksTotal: breaksTaken }
 }
 
-function FocusTimer({ tasks, onSessionComplete, accountId = null }) {
+function FocusTimer({ tasks, onSessionComplete, onStatusChange, accountId = null }) {
   const sessionStorageKey = accountId ? `${SESSION_KEY}:${accountId}` : SESSION_KEY
   const settingsStorageKey = accountId ? `${SETTINGS_KEY}:${accountId}` : SETTINGS_KEY
   const [savedSettings] = useState(() => loadSavedSettings(settingsStorageKey))
@@ -189,6 +189,14 @@ function FocusTimer({ tasks, onSessionComplete, accountId = null }) {
   const timeText = status
     ? `${String(Math.floor(status.secondsLeft / 60)).padStart(2, '0')}:${String(status.secondsLeft % 60).padStart(2, '0')}`
     : ''
+
+  useEffect(() => {
+    onStatusChange?.(status ? {
+      status,
+      focusGoal: session?.focusGoal || '',
+      taskTitle: session?.taskTitle || '',
+    } : null)
+  }, [status, session, onStatusChange])
 
   return (
     <section className={`focus-timer ${status?.phase === 'break' ? 'is-break' : ''} ${status && status.phase !== 'complete' ? 'is-running' : ''}`} aria-label="Focus session">
