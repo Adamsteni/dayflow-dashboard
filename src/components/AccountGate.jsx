@@ -48,6 +48,42 @@ async function loadOrCreateAccountData(userId) {
   return initialData
 }
 
+function measurePasswordStrength(password) {
+  const checks = [
+    { label: '8 or more characters', passed: password.length >= 8 },
+    { label: 'Uppercase and lowercase', passed: /[a-z]/.test(password) && /[A-Z]/.test(password) },
+    { label: 'At least one number', passed: /\d/.test(password) },
+    { label: 'At least one symbol', passed: /[^A-Za-z0-9]/.test(password) },
+  ]
+  const score = checks.filter((check) => check.passed).length
+  return { checks, score, isStrong: score === checks.length }
+}
+
+function PasswordStrength({ value }) {
+  const { checks, score } = measurePasswordStrength(value)
+  const level = !value ? 'empty' : score === 4 ? 'strong' : score >= 2 ? 'fair' : 'weak'
+  const label = level === 'empty' ? 'Type a password' : level === 'strong' ? 'Strong' : level === 'fair' ? 'Getting stronger' : 'Weak'
+
+  return (
+    <div className="password-strength" data-strength={level} aria-live="polite">
+      <div className="password-strength-heading">
+        <span>Password strength</span>
+        <strong>{label}</strong>
+      </div>
+      <div className="password-strength-bars" aria-hidden="true">
+        {checks.map((check, index) => <span key={check.label} className={index < score ? 'is-filled' : ''} />)}
+      </div>
+      <ul className="password-strength-checks">
+        {checks.map((check) => (
+          <li key={check.label} className={check.passed ? 'is-passed' : ''}>
+            <span aria-hidden="true">{check.passed ? '✓' : '·'}</span>{check.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryComplete = () => {} }) {
   const [authTheme, setAuthTheme] = useState(() => {
     try {
@@ -68,6 +104,8 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
   const [messageType, setMessageType] = useState('error')
   const [recoveryMode, setRecoveryMode] = useState(initialRecoveryMode)
   const [newPassword, setNewPassword] = useState('')
+  const passwordToCheck = recoveryMode ? newPassword : password
+  const passwordStrength = measurePasswordStrength(passwordToCheck)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', authTheme)
@@ -85,6 +123,11 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if ((recoveryMode || mode === 'signup') && !passwordStrength.isStrong) {
+      setMessageType('error')
+      setMessage('Choose a strong password by meeting all four requirements.')
+      return
+    }
     setBusy(true)
     setMessage('')
     try {
@@ -182,6 +225,7 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
                 <input required minLength={8} autoComplete="new-password" type={showPassword ? 'text' : 'password'} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="At least 8 characters" />
                 <button type="button" className="account-password-toggle" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
               </span>
+              <PasswordStrength value={newPassword} />
             </label>
           ) : (
             <>
@@ -208,6 +252,7 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
                   <button type="button" className="account-password-toggle" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
                 </span>
               </label>
+              {mode === 'signup' && <PasswordStrength value={password} />}
               {mode === 'signin' && <button type="button" className="account-forgot" onClick={handleResetPassword} disabled={busy}>Forgot password?</button>}
             </>
           )}

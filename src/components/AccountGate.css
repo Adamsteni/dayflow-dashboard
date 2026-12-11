@@ -39,6 +39,22 @@
 .account-password-toggle { display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted); cursor: pointer; }
 .account-password-toggle:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
 .account-forgot { justify-self: end; margin-top: -7px; padding: 0; border: 0; background: transparent; color: var(--accent-primary); font: inherit; font-size: 0.73rem; font-weight: 700; cursor: pointer; }
+.password-strength { display: grid; gap: 6px; margin-top: 1px; }
+.password-strength-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-muted); font-size: 0.66rem; font-weight: 600; }
+.password-strength-heading strong { color: var(--text-secondary); font-size: 0.68rem; }
+.password-strength[data-strength='weak'] .password-strength-heading strong { color: #dc2626; }
+.password-strength[data-strength='fair'] .password-strength-heading strong { color: #d97706; }
+.password-strength[data-strength='strong'] .password-strength-heading strong { color: #059669; }
+.password-strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.password-strength-bars span { height: 4px; border-radius: 999px; background: var(--border-card); }
+.password-strength[data-strength='weak'] .password-strength-bars .is-filled { background: #ef4444; }
+.password-strength[data-strength='fair'] .password-strength-bars .is-filled { background: #f59e0b; }
+.password-strength[data-strength='strong'] .password-strength-bars .is-filled { background: #10b981; }
+.password-strength-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: 0; padding: 0; list-style: none; }
+.password-strength-checks li { display: flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 0.61rem; font-weight: 500; }
+.password-strength-checks li > span { width: 10px; color: var(--text-faint); font-weight: 800; text-align: center; }
+.password-strength-checks li.is-passed { color: #059669; }
+.password-strength-checks li.is-passed > span { color: #059669; }
 .account-submit { width: 100%; min-height: 46px; margin-top: 3px; border: 0; border-radius: 11px; background: linear-gradient(120deg, var(--accent-primary), color-mix(in srgb, var(--accent-primary) 76%, #c084fc)); color: white; font: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer; box-shadow: 0 7px 16px color-mix(in srgb, var(--accent-primary) 22%, transparent); }
 .account-submit:hover { filter: brightness(1.04); transform: translateY(-1px); }
 .account-submit:disabled { opacity: 0.62; cursor: wait; transform: none; }

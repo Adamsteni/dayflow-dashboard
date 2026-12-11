@@ -2541,6 +2541,7 @@
 
   .task-row-trigger {
     flex-wrap: wrap;
+    width: 100%;
     gap: 10px;
   }
 
@@ -2549,9 +2550,18 @@
   }
 
   .task-meta {
+    box-sizing: border-box;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 0 100%;
+    flex-wrap: wrap;
     padding-left: 52px;
+    white-space: normal;
   }
+
+  .task-meta-date { min-width: 0; overflow-wrap: anywhere; }
+  .task-meta-time { flex: 0 0 auto; white-space: nowrap; }
 
   .projects-grid,
   .help-grid,
