@@ -203,6 +203,31 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
     setMessage(error?.message || 'Password reset link sent. Check your email.')
   }
 
+  async function handleResendConfirmation() {
+    if (!email.trim()) {
+      setMessageType('error')
+      setMessage('Enter your email address first, then choose Resend confirmation email.')
+      return
+    }
+    setBusy(true)
+    setMessage('')
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: { emailRedirectTo: AUTH_REDIRECT_URL },
+      })
+      if (error) throw error
+      setMessageType('success')
+      setMessage('If this account needs confirmation, a new link has been sent. Check your email.')
+    } catch (error) {
+      setMessageType('error')
+      setMessage(error.message || 'Could not resend the confirmation email. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const title = recoveryMode ? 'Choose a new password' : mode === 'signup' ? 'Create your account' : 'Welcome back'
 
   return (
@@ -267,7 +292,12 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
                 </span>
               </label>
               {mode === 'signup' && <PasswordStrength value={password} />}
-              {mode === 'signin' && <button type="button" className="account-forgot" onClick={handleResetPassword} disabled={busy}>Forgot password?</button>}
+              {mode === 'signin' && (
+                <div className="account-signin-links">
+                  <button type="button" className="account-forgot" onClick={handleResetPassword} disabled={busy}>Forgot password?</button>
+                  <button type="button" className="account-forgot" onClick={handleResendConfirmation} disabled={busy}>Resend confirmation email</button>
+                </div>
+              )}
             </>
           )}
           {message && <p className={`account-message is-${messageType}`} role="status">{messageType === 'success' && <CheckCircle2 size={16} aria-hidden="true" />}{message}</p>}
@@ -358,5 +388,9 @@ export default function AccountGate() {
     )
   }
 
-  return <App accountUser={session.user} accountData={accountData} supabase={supabase} onSignOut={() => supabase.auth.signOut()} />
+  return <App accountUser={session.user} accountData={accountData} supabase={supabase} onSignOut={() => supabase.auth.signOut()} onDeleteAccount={async () => {
+    const { error } = await supabase.functions.invoke('delete-account')
+    if (error) throw error
+    await supabase.auth.signOut()
+  }} />
 }

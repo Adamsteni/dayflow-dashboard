@@ -98,7 +98,7 @@ function loadInitialState(storageKey = STORAGE_KEY, wallpaperKey = WALLPAPER_KEY
   }
 }
 
-function App({ accountUser = null, accountData = null, supabaseClient = null, onSignOut = null }) {
+function App({ accountUser = null, accountData = null, supabaseClient = null, onSignOut = null, onDeleteAccount = null }) {
   const accountStorageKey = accountUser ? `${STORAGE_KEY}:${accountUser.id}` : STORAGE_KEY
   const wallpaperStorageKey = accountUser ? `${WALLPAPER_KEY}:${accountUser.id}` : WALLPAPER_KEY
   const initial = useMemo(
@@ -664,6 +664,7 @@ function App({ accountUser = null, accountData = null, supabaseClient = null, on
               accountEmail={accountUser?.email}
               accountSyncStatus={accountSyncStatus}
               onSignOut={onSignOut}
+              onDeleteAccount={onDeleteAccount}
               onChangeUserName={setUserName}
               onResetData={resetDemoData}
               theme={theme}

@@ -1,0 +1,3 @@
+.account-delete-button { color: #b42318; border-color: color-mix(in srgb, #dc2626 28%, var(--border-card)); }
+.account-delete-button:disabled { opacity: 0.6; cursor: wait; }
+.account-delete-message { flex-basis: 100%; color: #b42318; font-size: 0.72rem; }

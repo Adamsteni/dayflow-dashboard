@@ -9,3 +9,9 @@ This setup adds one new Dayflow table to a Supabase project. It does not change 
 5. In GitHub repository **Settings → Secrets and variables → Actions → Variables**, add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_AUTH_REDIRECT_URL` (set it to `https://adamsteni.github.io/dayflow-dashboard/`). The Pages workflow reads these variables during its production build.
 
 The publishable key is intended for frontend apps and is protected by the table's row-level security policies. Never put a Supabase secret or service-role key in a `VITE_` variable or browser code.
+
+## Account actions
+
+The app can resend signup confirmation emails from the sign-in page. Permanent account deletion uses the authenticated `delete-account` Edge Function so the service-role key stays on Supabase's server.
+
+To enable account deletion, deploy `functions/delete-account/index.ts` to this Supabase project with the Supabase CLI (`supabase functions deploy delete-account`). Keep the function's default JWT verification enabled. Supabase provides the function's URL and API variables, including `SUPABASE_SERVICE_ROLE_KEY`, at runtime; do not add that key to the website, GitHub Pages variables, or `.env.local`.

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ImagePlus, LogOut, Moon, RotateCcw, Sparkles, Sun, Smartphone, Trash2 } from 'lucide-react'
 import ProjectSection from './ProjectSection'
+import './AccountSettings.css'
 import ProjectCard from './ProjectCard'
 import TaskItem from './TaskItem'
 import QuickAddBar from './QuickAddBar'
@@ -204,6 +205,7 @@ export function SettingsView({
   accountEmail,
   accountSyncStatus,
   onSignOut,
+  onDeleteAccount,
   onChangeUserName,
   onResetData,
   theme,
@@ -219,6 +221,22 @@ export function SettingsView({
   const [draftName, setDraftName] = useState(userName)
   const [saved, setSaved] = useState(false)
   const [wallpaperMessage, setWallpaperMessage] = useState('')
+  const [deleteAccountBusy, setDeleteAccountBusy] = useState(false)
+  const [accountMessage, setAccountMessage] = useState('')
+
+  async function handleDeleteAccount() {
+    const confirmed = window.confirm('Permanently delete your Dayflow account and all synced tasks and settings? This cannot be undone.')
+    if (!confirmed) return
+    setDeleteAccountBusy(true)
+    setAccountMessage('')
+    try {
+      await onDeleteAccount?.()
+    } catch (error) {
+      setAccountMessage(error.message || 'Could not delete your account. Please try again.')
+    } finally {
+      setDeleteAccountBusy(false)
+    }
+  }
 
   function handleSave(e) {
     e.preventDefault()
@@ -456,6 +474,11 @@ export function SettingsView({
               <LogOut size={15} />
               <span>Sign out</span>
             </button>
+            <button type="button" className="secondary-btn account-delete-button" onClick={handleDeleteAccount} disabled={deleteAccountBusy}>
+              <Trash2 size={15} />
+              <span>{deleteAccountBusy ? 'Deleting…' : 'Delete account'}</span>
+            </button>
+            {accountMessage && <small className="account-delete-message" role="alert">{accountMessage}</small>}
           </section>
         </>
       )}
