@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Moon, Sun } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Moon, Smartphone, Sun } from 'lucide-react'
 import { supabase, DAYFLOW_DATA_TABLE } from '../lib/supabase'
 import App from '../App'
 import './AccountGate.css'
@@ -85,15 +85,19 @@ function PasswordStrength({ value }) {
 }
 
 function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryComplete = () => {} }) {
-  const [authTheme, setAuthTheme] = useState(() => {
+  const [authThemeMode, setAuthThemeMode] = useState(() => {
     try {
       const saved = localStorage.getItem(AUTH_THEME_KEY)
       if (saved === 'dark' || saved === 'white') return saved
     } catch {
       // Use the device preference if browser storage is unavailable.
     }
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'white'
+    return 'system'
   })
+  const [systemAuthTheme, setSystemAuthTheme] = useState(() =>
+    window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'white'
+  )
+  const authTheme = authThemeMode === 'system' ? systemAuthTheme : authThemeMode
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -108,14 +112,24 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
   const passwordStrength = measurePasswordStrength(passwordToCheck)
 
   useEffect(() => {
+    const preference = window.matchMedia?.('(prefers-color-scheme: dark)')
+    if (!preference) return undefined
+    const updateSystemTheme = (event) => setSystemAuthTheme(event.matches ? 'dark' : 'white')
+    setSystemAuthTheme(preference.matches ? 'dark' : 'white')
+    preference.addEventListener('change', updateSystemTheme)
+    return () => preference.removeEventListener('change', updateSystemTheme)
+  }, [])
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', authTheme)
     document.documentElement.setAttribute('data-glass', 'true')
   }, [authTheme])
 
   function chooseAuthTheme(nextTheme) {
-    setAuthTheme(nextTheme)
+    setAuthThemeMode(nextTheme)
     try {
-      localStorage.setItem(AUTH_THEME_KEY, nextTheme)
+      if (nextTheme === 'system') localStorage.removeItem(AUTH_THEME_KEY)
+      else localStorage.setItem(AUTH_THEME_KEY, nextTheme)
     } catch {
       // The appearance switch still works for this page view.
     }
@@ -263,7 +277,7 @@ function AccountScreen({ onSession, initialRecoveryMode = false, onRecoveryCompl
         </form>
         {recoveryMode && <button type="button" className="account-back" onClick={() => setRecoveryMode(false)}><ArrowLeft size={15} /> Back to sign in</button>}
         <p className="account-privacy-note"><LockKeyhole size={13} /> Your account data is private to you.</p>
-        <div className="account-theme-mark" role="group" aria-label="Sign-in page appearance">
+        <div className="account-theme-mark" role="group" aria-label="Sign-in and sign-up page appearance">
           <button type="button" className={`account-theme-button ${authTheme === 'white' ? 'is-active' : ''}`} onClick={() => chooseAuthTheme('white')} aria-label="Use light appearance" title="Light appearance" aria-pressed={authTheme === 'white'}>
             <Sun size={14} aria-hidden="true" />
           </button>
